@@ -1,4 +1,7 @@
 import javax.swing.*;
+import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.URL;
@@ -8,16 +11,62 @@ import java.util.Scanner;
 
 public class Project{
     private JFrame mainFrame;
+    private JLabel statusLabel;
+    private JPanel controlPanel;
+    private JTextArea ta; //typing area
+    private JButton submitButton, resetButton, toggleButton;
+    private int WIDTH=800;
+    private int HEIGHT=700;
 
     public static void main(String[] args) {
-        Project html = new Project();
+        Project project = new Project();
     }
 
     public Project() {
+        prepareGUI();
+        showEventDemo();
         //a while loop is used so that the program keeps processing links until the user stops the program
         while(true){
-            processLink();
+
         }
+    }
+
+    private void prepareGUI() {
+        mainFrame = new JFrame("Java SWING Examples");
+        mainFrame.setSize(WIDTH, HEIGHT);
+        mainFrame.setLayout(new BorderLayout());
+
+        mainFrame.addWindowListener(new WindowAdapter() {
+            public void windowClosing(WindowEvent windowEvent) {
+                System.exit(0);
+            }
+        });
+        controlPanel = new JPanel();
+        controlPanel.setLayout(new FlowLayout()); //set the layout of the panel
+
+        mainFrame.add(controlPanel,BorderLayout.NORTH);
+
+        ta = new JTextArea();
+        ta.setBounds(50, 5, WIDTH-100, HEIGHT-50);
+        mainFrame.add(ta,BorderLayout.CENTER);//add typing area
+        mainFrame.setVisible(true);
+    }
+
+    void showEventDemo() {
+        submitButton = new JButton("Submit");
+        resetButton = new JButton("Reset");
+
+        submitButton.setActionCommand("Submit");
+        resetButton.setActionCommand("Reset");
+
+//        okButton.addActionListener(new ButtonClickListener());
+//        submitButton.addActionListener(new ButtonClickListener());
+//        cancelButton.addActionListener(new ButtonClickListener());
+
+        controlPanel.add(submitButton);
+        controlPanel.add(resetButton);
+
+        mainFrame.setVisible(true);
     }
 
     public void processLink(){
@@ -123,3 +172,5 @@ public class Project{
         }
     }
 }
+
+//todo: make Jbuttons public; make buttons: submit, reset, toggle filter
