@@ -14,6 +14,7 @@ public class Project{
     private JLabel statusLabel;
     private JPanel controlPanel;
     private JTextArea ta; //typing area
+    private JTextField input, filter;
     private JButton submitButton, resetButton, toggleButton;
     private int WIDTH=800;
     private int HEIGHT=700;
@@ -55,9 +56,11 @@ public class Project{
     void showEventDemo() {
         submitButton = new JButton("Submit");
         resetButton = new JButton("Reset");
+        toggleButton = new JButton("Toggle Filter");
 
         submitButton.setActionCommand("Submit");
         resetButton.setActionCommand("Reset");
+        toggleButton.setActionCommand("Toggle Filter");
 
 //        okButton.addActionListener(new ButtonClickListener());
 //        submitButton.addActionListener(new ButtonClickListener());
@@ -65,6 +68,7 @@ public class Project{
 
         controlPanel.add(submitButton);
         controlPanel.add(resetButton);
+        controlPanel.add(toggleButton);
 
         mainFrame.setVisible(true);
     }
