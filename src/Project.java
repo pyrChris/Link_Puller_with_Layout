@@ -12,9 +12,9 @@ import java.util.Scanner;
 public class Project{
     private JFrame mainFrame;
     private JLabel statusLabel;
-    private JPanel controlPanel;
+    private JPanel inputPanel, buttonPanel, controlPanel;
     private JTextArea ta; //typing area
-    private JTextField input, filter;
+    private JTextField inputField, filterField;
     private JButton submitButton, resetButton, toggleButton;
     private int WIDTH=800;
     private int HEIGHT=700;
@@ -42,14 +42,28 @@ public class Project{
                 System.exit(0);
             }
         });
-        controlPanel = new JPanel();
-        controlPanel.setLayout(new FlowLayout()); //set the layout of the panel
 
+        controlPanel = new JPanel();
+        controlPanel.setLayout(new GridLayout(2,1)); //set the layout of the panel
+
+        inputPanel = new JPanel();
+        inputPanel.setLayout(new GridLayout(1,2));
+
+        inputField = new JTextField();
+        filterField = new JTextField();
+        inputPanel.add(inputField);
+        inputPanel.add(filterField);
+
+        buttonPanel = new JPanel();
+        buttonPanel.setLayout(new FlowLayout());
+
+        controlPanel.add(inputPanel);
+        controlPanel.add(buttonPanel);
         mainFrame.add(controlPanel,BorderLayout.NORTH);
 
         ta = new JTextArea();
         ta.setBounds(50, 5, WIDTH-100, HEIGHT-50);
-        mainFrame.add(ta,BorderLayout.CENTER);//add typing area
+        mainFrame.add(ta,BorderLayout.SOUTH);//add typing area
         mainFrame.setVisible(true);
     }
 
@@ -66,9 +80,9 @@ public class Project{
 //        submitButton.addActionListener(new ButtonClickListener());
 //        cancelButton.addActionListener(new ButtonClickListener());
 
-        controlPanel.add(submitButton);
-        controlPanel.add(resetButton);
-        controlPanel.add(toggleButton);
+        buttonPanel.add(submitButton);
+        buttonPanel.add(resetButton);
+        buttonPanel.add(toggleButton);
 
         mainFrame.setVisible(true);
     }
