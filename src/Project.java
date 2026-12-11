@@ -47,7 +47,7 @@ public class Project{
         controlPanel.setLayout(new GridLayout(2,1)); //set the layout of the panel
 
         inputPanel = new JPanel();
-        inputPanel.setLayout(new GridLayout(1,2));
+        inputPanel.setLayout(new GridLayout(1,4));
 
         inputField = new JTextField();
         filterField = new JTextField();
