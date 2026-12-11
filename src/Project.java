@@ -7,11 +7,12 @@ import java.io.InputStreamReader;
 import java.net.URL;
 import java.net.URLConnection;
 import java.util.Scanner;
+import java.util.concurrent.Flow;
 
 
 public class Project{
     private JFrame mainFrame;
-    private JLabel statusLabel;
+    private JLabel inputLabel, filterLabel, statusLabel;
     private JPanel inputPanel, buttonPanel, controlPanel;
     private JTextArea ta; //typing area
     private JTextField inputField, filterField;
@@ -47,11 +48,15 @@ public class Project{
         controlPanel.setLayout(new GridLayout(2,1)); //set the layout of the panel
 
         inputPanel = new JPanel();
-        inputPanel.setLayout(new GridLayout(1,4));
+        inputPanel.setLayout(new FlowLayout());
 
-        inputField = new JTextField();
-        filterField = new JTextField();
+        inputField = new JTextField(20);
+        filterField = new JTextField(20);
+        inputLabel = new JLabel("input");
+        filterLabel = new JLabel("filter");
+        inputPanel.add(inputLabel);
         inputPanel.add(inputField);
+        inputPanel.add(filterLabel);
         inputPanel.add(filterField);
 
         buttonPanel = new JPanel();
