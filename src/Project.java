@@ -1,5 +1,7 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.BufferedReader;
@@ -7,18 +9,21 @@ import java.io.InputStreamReader;
 import java.net.URL;
 import java.net.URLConnection;
 import java.util.Scanner;
-import java.util.concurrent.Flow;
-
 
 public class Project{
     private JFrame mainFrame;
-    private JLabel inputLabel, filterLabel, statusLabel;
+    private JLabel inputLabel, filterLabel;
     private JPanel inputPanel, buttonPanel, controlPanel;
-    private JTextArea ta; //typing area
+    private JScrollPane displayPanel;
+    private JTextArea displayArea;
     private JTextField inputField, filterField;
     private JButton submitButton, resetButton, toggleButton;
     private int WIDTH=800;
     private int HEIGHT=700;
+
+    private String inputContent;
+    private String filterContent;
+    private boolean filterToggle = true;
 
     public static void main(String[] args) {
         Project project = new Project();
@@ -27,14 +32,10 @@ public class Project{
     public Project() {
         prepareGUI();
         showEventDemo();
-        //a while loop is used so that the program keeps processing links until the user stops the program
-        while(true){
-
-        }
     }
 
     private void prepareGUI() {
-        mainFrame = new JFrame("Java SWING Examples");
+        mainFrame = new JFrame("PROJECT");
         mainFrame.setSize(WIDTH, HEIGHT);
         mainFrame.setLayout(new BorderLayout());
 
@@ -66,9 +67,11 @@ public class Project{
         controlPanel.add(buttonPanel);
         mainFrame.add(controlPanel,BorderLayout.NORTH);
 
-        ta = new JTextArea();
-        ta.setBounds(50, 5, WIDTH-100, HEIGHT-50);
-        mainFrame.add(ta,BorderLayout.SOUTH);//add typing area
+        displayArea = new JTextArea();
+        displayArea.setLineWrap(true);
+        displayPanel = new JScrollPane(displayArea);
+        mainFrame.add(displayPanel,BorderLayout.CENTER);
+
         mainFrame.setVisible(true);
     }
 
@@ -81,9 +84,9 @@ public class Project{
         resetButton.setActionCommand("Reset");
         toggleButton.setActionCommand("Toggle Filter");
 
-//        okButton.addActionListener(new ButtonClickListener());
-//        submitButton.addActionListener(new ButtonClickListener());
-//        cancelButton.addActionListener(new ButtonClickListener());
+        submitButton.addActionListener(new ButtonClickListener());
+        resetButton.addActionListener(new ButtonClickListener());
+        toggleButton.addActionListener(new ButtonClickListener());
 
         buttonPanel.add(submitButton);
         buttonPanel.add(resetButton);
@@ -92,7 +95,36 @@ public class Project{
         mainFrame.setVisible(true);
     }
 
-    public void processLink(){
+    private class ButtonClickListener implements ActionListener {
+        public void actionPerformed(ActionEvent e) {
+            String command = e.getActionCommand();
+            if (command.equals("Submit")) {
+                inputContent = inputField.getText();
+                filterContent = filterField.getText();
+                if(filterToggle){
+                    processLink(inputContent, filterContent);
+                }
+                else{
+                    processLink(inputContent, "");
+                }
+            } else if (command.equals("Reset")) {
+                inputField.setText("");
+                filterField.setText("");
+                displayArea.setText("");
+            } else if (command.equals("Toggle Filter")) {
+                filterToggle = !filterToggle;
+                displayArea.setText("");
+                if(filterToggle){
+                    processLink(inputContent, filterContent);
+                }
+                else{
+                    processLink(inputContent, "");
+                }
+            }
+        }
+    }
+
+    public void processLink(String inputURL, String inputFilter){
 
         //definition of variables used
         String link = "";
@@ -105,95 +137,68 @@ public class Project{
         Scanner input = new Scanner(System.in);
 
         try {
-            //prompting the initial user input
-            System.out.print("Enter the link: ");
-            link = input.nextLine();
+            link = inputURL;
+            filterString = inputFilter;
+            //cast the link we entered to URL
+            URL url = new URL(link);
 
-            //special cases of user input
-            //for each special input, output the corresponding link and indicate the link is special
-            switch(link){
-                case "Happy Thanks Giving":
-                    System.out.println("try this: https://en.wikipedia.org/wiki/Thanksgiving");
-                    specialStat = true;
-                    break;
-                case "Merry Christmas":
-                    System.out.println("try this: https://en.wikipedia.org/wiki/Christmas");
-                    specialStat = true;
-                    break;
-                case "Happy New Year":
-                    System.out.println("try this: https://en.wikipedia.org/wiki/New_Year");
-                    specialStat = true;
-                    break;
-            }
-
-            //if the link is special, the program ends, else the program runs the rest
-            if(!specialStat){
-                //cast the link we entered to URL
-                URL url = new URL(link);
-
-                //prompting the user to enter the filter
-                System.out.print("Enter the filter name: ");
-                filterString = input.nextLine();
-
-                URLConnection urlc = url.openConnection();
-                urlc.setRequestProperty("User-Agent", "Mozilla 5.0 (Windows; U; " + "Windows NT 5.1; en-US; rv:1.8.0.11) ");
-                BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(urlc.getInputStream())
-                );
+            URLConnection urlc = url.openConnection();
+            urlc.setRequestProperty("User-Agent", "Mozilla 5.0 (Windows; U; " + "Windows NT 5.1; en-US; rv:1.8.0.11) ");
+            BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(urlc.getInputStream())
+            );
 
 
-                String line;
-                //each loop in the following while loop is the reading of one line
-                while ( (line = reader.readLine()) != null ) {
+            String line;
+            //each loop in the following while loop is the reading of one line
+            displayArea.setText("");
+            while ( (line = reader.readLine()) != null ) {
 
-                    //detects if the line contains elements of a link, and looks for the link only if there is
-                    if(line.contains("href=\"") || line.contains("url=")) {
+                //detects if the line contains elements of a link, and looks for the link only if there is
+                if(line.contains("href=\"") || line.contains("url=")) {
 
-                        //initialize processedString
-                        String processedString = line;
+                    //initialize processedString
+                    String processedString = line;
 
-                        //the while loop runs only when the processedString still contains a link element, so that the program looks for the multiple links in one line
-                        while(processedString.contains("href=")){
+                    //the while loop runs only when the processedString still contains a link element, so that the program looks for the multiple links in one line
+                    while(processedString.contains("href=")){
 
-                            //set the index variable to the index of the first link element
-                            index = processedString.indexOf("href=");
-                            //create a substring from after the "href="
-                            processedString = processedString.substring(index+6);
-                            //the for loop looks for the symbol that marks the end of a link
-                            for(int i=0;i<processedString.length();i++){
+                        //set the index variable to the index of the first link element
+                        index = processedString.indexOf("href=");
+                        //create a substring from after the "href="
+                        processedString = processedString.substring(index+6);
+                        //the for loop looks for the symbol that marks the end of a link
+                        for(int i=0;i<processedString.length();i++){
 
-                                //if the program detects the ending mark, it executes the following
-                                if(processedString.charAt(i) == '"' || processedString.charAt(i) == '\'' || processedString.charAt(i) == ' ' || processedString.charAt(i) == '}'){
-                                    trackerEnd = i;
+                            //if the program detects the ending mark, it executes the following
+                            if(processedString.charAt(i) == '"' || processedString.charAt(i) == '\'' || processedString.charAt(i) == ' ' || processedString.charAt(i) == '}'){
+                                trackerEnd = i;
 
-                                    //check if the link contains the filter, and output only if the filter is present
-                                    if(processedString.substring(0,trackerEnd).contains(filterString)){
-                                        System.out.println(processedString.substring(0,trackerEnd));
-                                    }
+                                //check if the link contains the filter, and output only if the filter is present
+                                if(processedString.substring(0,trackerEnd).contains(filterString)){
+                                    displayArea.append(processedString.substring(0, trackerEnd) + "\n");                                    }
 
-                                    //delete the processed part from processedString
-                                    processedString = processedString.substring(trackerEnd);
-                                    break;
-                                }
+                                //delete the processed part from processedString
+                                processedString = processedString.substring(trackerEnd);
+                                break;
                             }
                         }
                     }
                 }
-                reader.close();
             }
+            reader.close();
         }
         //exceptions
         catch(Exception ex) {
             //print out error
-            System.out.println("Error: "+ex);
             String error = ex.toString();
+            displayArea.setText("Error: "+ex);
 
             //if the link is invalid, suggest a correct link
             if(error.contains("MalformedURLException: no protocol")){
-                System.out.println("do you mean: www." + link + ".com");
+                displayArea.append("\n" + "do you mean: www." + link + ".com");
             }
         }
     }
 }
 
-//todo: make Jbuttons public; make buttons: submit, reset, toggle filter
